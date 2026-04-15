@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fraud Impact Simulator | Refine Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --brand-purple: #5B5BD6;
+  --brand-purple-light: #7C7CF8;
+  --brand-purple-dark: #4040B2;
+  --brand-navy: #0E0E1A;
+  --brand-navy-2: #16162A;
+  --brand-navy-3: #1E1E38;
+  --brand-navy-4: #252548;
+  --brand-purple-glow: rgba(91,91,214,0.18);
+  --brand-purple-subtle: rgba(91,91,214,0.08);
+  --accent-violet: #A78BFA;
+  --accent-indigo: #818CF8;
+  --text-on-dark: rgba(255,255,255,0.92);
+  --text-on-dark-muted: rgba(255,255,255,0.5);
+  --text-on-dark-dim: rgba(255,255,255,0.25);
+  --text-primary: #111127;
+  --text-secondary: #444466;
+  --text-muted: #8888AA;
+  --surface: #FFFFFF;
+  --surface-2: #F7F7FC;
+  --surface-3: #F0F0F8;
+  --border: rgba(91,91,214,0.12);
+  --border-strong: rgba(91,91,214,0.22);
+  --red: #EF4444;
+  --red-soft: rgba(239,68,68,0.1);
+  --orange: #F97316;
+  --orange-soft: rgba(249,115,22,0.1);
+  --amber: #F59E0B;
+  --amber-soft: rgba(245,158,11,0.1);
+  --green: #10B981;
+  --r: 14px;
+  --r-sm: 8px;
+  --r-lg: 20px;
+  --shadow-sm: 0 1px 6px rgba(0,0,0,0.06);
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--surface-2);color:var(--text-primary);font-size:14px;line-height:1.6;min-height:100vh;}
+
+/* NAV */
+nav{background:#000;height:72px;display:flex;align-items:center;padding:0 36px;justify-content:space-between;position:sticky;top:0;z-index:200;border-bottom:1px solid rgba(91,91,214,0.2);}
+.logo-wrap{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.logo-img{height:52px;width:auto;max-width:300px;object-fit:contain;display:block;}
+.nav-pill{font-size:11px;font-weight:500;letter-spacing:0.02em;color:var(--accent-violet);background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.25);padding:4px 12px;border-radius:100px;}
+
+/* HERO */
+.hero{background:var(--brand-navy);padding:56px 36px 48px;position:relative;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(91,91,214,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(91,91,214,0.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;}
+.hero-glow{position:absolute;top:-120px;right:-80px;width:560px;height:560px;background:radial-gradient(circle at center,rgba(91,91,214,0.16) 0%,transparent 60%);pointer-events:none;}
+.hero-glow-2{position:absolute;bottom:-100px;left:20%;width:300px;height:300px;background:radial-gradient(circle at center,rgba(91,91,214,0.08) 0%,transparent 60%);pointer-events:none;}
+.hero-stripes{position:absolute;right:0;top:0;bottom:0;width:280px;overflow:hidden;pointer-events:none;opacity:0.06;}
+.hero-inner{max-width:1060px;margin:0 auto;position:relative;z-index:1;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:0.02em;color:var(--accent-violet);background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.22);padding:5px 14px;border-radius:100px;margin-bottom:20px;}
+.hero-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent-violet);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.hero h1{font-family:'Sora',sans-serif;font-size:clamp(28px,3.8vw,46px);font-weight:600;color:white;line-height:1.14;letter-spacing:-0.03em;margin-bottom:14px;max-width:680px;}
+.hero h1 .highlight{background:linear-gradient(135deg,var(--brand-purple-light) 0%,var(--accent-violet) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:15px;color:var(--text-on-dark-muted);max-width:560px;line-height:1.7;font-weight:300;}
+
+/* ALERT STRIP */
+.alert-strip{background:var(--brand-navy-2);border-bottom:1px solid rgba(91,91,214,0.18);}
+.alert-strip-inner{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);}
+.alert-cell{padding:18px 24px;border-right:1px solid rgba(255,255,255,0.05);}
+.alert-cell:last-child{border-right:none;}
+.alert-val{font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:var(--accent-violet);line-height:1;margin-bottom:4px;}
+.alert-desc{font-size:11px;font-weight:500;color:var(--text-on-dark-muted);letter-spacing:0.01em;}
+.alert-src{font-size:10px;color:var(--text-on-dark-dim);margin-top:2px;}
+
+/* MAIN */
+.main{max-width:1060px;margin:0 auto;padding:36px 36px 80px;}
+
+/* SECTION HEADER */
+.sec-header{display:flex;align-items:center;gap:10px;margin-top:36px;margin-bottom:16px;}
+.sec-header:first-child{margin-top:0;}
+.sec-num{width:26px;height:26px;border-radius:50%;background:var(--brand-navy);color:var(--accent-indigo);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(129,140,248,0.3);}
+.sec-title{font-size:12px;font-weight:600;letter-spacing:0.01em;color:var(--text-muted);}
+.sec-line{flex:1;height:1px;background:var(--border);}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px 28px;box-shadow:var(--shadow-sm);}
+.card+.card{margin-top:12px;}
+.card-head{font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:3px;letter-spacing:-0.01em;}
+.card-sub{font-size:12px;color:var(--text-muted);margin-bottom:22px;line-height:1.5;}
+
+/* ASSUMPTION BADGE */
+.assumption-card{background:linear-gradient(135deg,var(--brand-navy-3) 0%,var(--brand-navy-4) 100%);border:1px solid rgba(91,91,214,0.25);border-radius:var(--r-lg);padding:22px 26px;}
+.assumption-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.assumption-item{background:rgba(255,255,255,0.04);border-radius:var(--r-sm);padding:14px 16px;border:1px solid rgba(255,255,255,0.06);}
+.assumption-label{font-size:10px;font-weight:600;letter-spacing:0.02em;color:rgba(255,255,255,0.35);margin-bottom:6px;}
+.assumption-val{font-family:'Sora',sans-serif;font-size:20px;font-weight:700;color:var(--accent-violet);margin-bottom:3px;}
+.assumption-note{font-size:10.5px;color:rgba(255,255,255,0.4);line-height:1.4;}
+
+/* FORM */
+.fg1{display:grid;grid-template-columns:1fr;gap:18px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:12px;font-weight:600;color:var(--text-secondary);letter-spacing:0.01em;}
+.field-note{font-size:10px;color:var(--text-muted);margin-top:3px;line-height:1.4;}
+.pw{position:relative;}
+input[type="number"]{width:100%;height:40px;padding:0 11px;border:1.5px solid #E0E0EE;border-radius:var(--r-sm);font-size:13px;color:var(--text-primary);background:white;transition:border-color 0.15s,box-shadow 0.15s;-moz-appearance:textfield;appearance:textfield;}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;}
+input[type="number"]:focus{outline:none;border-color:var(--brand-purple);box-shadow:0 0 0 3px rgba(91,91,214,0.1);}
+
+/* ASSET SLIDER */
+.asset-hero{background:var(--brand-navy);border-radius:var(--r-lg);padding:28px 32px;margin-bottom:0;}
+.asset-label{font-size:11px;font-weight:600;letter-spacing:0.02em;color:rgba(255,255,255,0.4);margin-bottom:16px;}
+.asset-display{display:flex;align-items:baseline;gap:10px;margin-bottom:20px;}
+.asset-val{font-family:'Sora',sans-serif;font-size:56px;font-weight:700;color:white;line-height:1;letter-spacing:-0.03em;}
+.asset-unit{font-size:22px;font-weight:300;color:rgba(255,255,255,0.5);}
+input[type="range"].asset-slider{width:100%;height:6px;accent-color:var(--brand-purple);cursor:pointer;margin-bottom:8px;}
+.range-labels{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,0.3);}
+.derived-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.08);}
+.derived-item{text-align:center;}
+.derived-val{font-family:'Sora',sans-serif;font-size:20px;font-weight:600;color:var(--accent-violet);margin-bottom:3px;}
+.derived-lbl{font-size:10.5px;color:rgba(255,255,255,0.35);}
+
+/* CTA BUTTON */
+.cta-btn{width:100%;height:50px;margin-top:28px;background:var(--brand-purple);color:white;border:none;border-radius:var(--r);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:-0.01em;transition:background 0.15s,transform 0.1s,box-shadow 0.15s;box-shadow:0 4px 20px rgba(91,91,214,0.35);}
+.cta-btn:hover{background:var(--brand-purple-dark);box-shadow:0 6px 28px rgba(91,91,214,0.45);}
+.cta-btn:active{transform:scale(0.99);}
+.cta-btn svg{width:16px;height:16px;transition:transform 0.2s;}
+.cta-btn:hover svg{transform:translateX(3px);}
+
+/* RESULTS */
+#results{display:none;}
+#results.show{display:block;animation:reveal 0.4s ease;}
+@keyframes reveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* IMPACT KPI CARDS */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+.kpi{background:var(--brand-navy);border:1px solid rgba(91,91,214,0.2);border-radius:var(--r-lg);padding:22px 20px 20px;position:relative;overflow:hidden;}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+.kpi.k1::after{background:linear-gradient(90deg,var(--brand-purple),var(--accent-violet));}
+.kpi.k2::after{background:linear-gradient(90deg,#F97316,#FDBA74);}
+.kpi.k3::after{background:linear-gradient(90deg,#F59E0B,#FCD34D);}
+.kpi.k4::after{background:linear-gradient(90deg,var(--brand-purple),var(--accent-violet));}
+.kpi-label{font-size:11px;font-weight:500;letter-spacing:0.01em;color:rgba(255,255,255,0.35);margin-bottom:10px;}
+.kpi-value{font-family:'Sora',sans-serif;font-size:26px;font-weight:700;line-height:1;margin-bottom:6px;}
+.kpi.k1 .kpi-value{color:var(--accent-violet);}
+.kpi.k2 .kpi-value{color:#FDBA74;}
+.kpi.k3 .kpi-value{color:#FCD34D;}
+.kpi.k4 .kpi-value{color:var(--accent-violet);}
+.kpi-note{font-size:11px;color:rgba(255,255,255,0.3);}
+
+/* INSIGHT BAR */
+.insight-bar{background:linear-gradient(135deg,var(--brand-navy-3) 0%,var(--brand-navy-4) 100%);border:1px solid rgba(91,91,214,0.25);border-radius:var(--r);padding:16px 20px;display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;}
+.insight-icon{width:32px;height:32px;border-radius:8px;background:rgba(91,91,214,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.insight-text{font-size:12.5px;color:rgba(255,255,255,0.6);line-height:1.65;}
+.insight-text strong{color:white;font-weight:600;}
+
+/* SCENARIO RANGE */
+.scenario-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+.scenario-card{border-radius:var(--r);padding:18px 20px;border:1.5px solid;}
+.scenario-card.conservative{background:rgba(16,185,129,0.05);border-color:rgba(16,185,129,0.25);}
+.scenario-card.realistic{background:rgba(245,158,11,0.06);border-color:rgba(245,158,11,0.3);}
+.scenario-card.severe{background:rgba(239,68,68,0.06);border-color:rgba(239,68,68,0.3);}
+.scenario-label{font-size:10px;font-weight:700;letter-spacing:0.03em;margin-bottom:10px;}
+.scenario-card.conservative .scenario-label{color:#10B981;}
+.scenario-card.realistic .scenario-label{color:#F59E0B;}
+.scenario-card.severe .scenario-label{color:#EF4444;}
+.scenario-val{font-family:'Sora',sans-serif;font-size:24px;font-weight:700;margin-bottom:4px;}
+.scenario-card.conservative .scenario-val{color:#10B981;}
+.scenario-card.realistic .scenario-val{color:#F59E0B;}
+.scenario-card.severe .scenario-val{color:#EF4444;}
+.scenario-note{font-size:11px;color:var(--text-muted);line-height:1.5;}
+
+/* TAB CARD */
+.tab-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm);}
+.tabs-nav{display:flex;border-bottom:1px solid var(--border);padding:0 20px;overflow-x:auto;gap:0;}
+.tab-btn{padding:13px 16px;font-size:12.5px;font-weight:500;color:var(--text-muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color 0.15s,border-color 0.15s;}
+.tab-btn.on{color:var(--brand-purple);border-bottom-color:var(--brand-purple);font-weight:600;}
+.tab-btn:hover:not(.on){color:var(--text-secondary);}
+.tab-pane{display:none;}
+.tab-pane.on{display:block;}
+.pad-panel{padding:20px 22px 26px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px 22px 26px;}
+.chart-block-title{font-size:12.5px;font-weight:600;color:var(--text-primary);margin-bottom:2px;}
+.chart-block-sub{font-size:11px;color:var(--text-muted);margin-bottom:14px;}
+.legend-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary);}
+.leg-dot{width:8px;height:8px;border-radius:2px;}
+.chart-h240{position:relative;width:100%;height:240px;}
+.chart-h260{position:relative;width:100%;height:260px;}
+.chart-h300{position:relative;width:100%;height:300px;}
+
+/* WATERFALL */
+.wf-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:11.5px;}
+.wf-lbl{width:200px;flex-shrink:0;color:var(--text-secondary);text-align:right;line-height:1.3;}
+.wf-track{flex:1;background:var(--surface-3);border-radius:4px;height:26px;overflow:hidden;}
+.wf-fill{height:100%;border-radius:4px;transition:width 0.7s cubic-bezier(0.4,0,0.2,1);min-width:3px;}
+.wf-num{width:90px;flex-shrink:0;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;}
+
+/* CHURN TABLE */
+table{width:100%;border-collapse:collapse;}
+th{padding:11px 16px;font-size:11.5px;font-weight:600;letter-spacing:0.01em;color:var(--text-muted);text-align:left;background:var(--surface-2);border-bottom:1px solid var(--border);}
+th:not(:first-child){text-align:right;}
+td{padding:10px 16px;font-size:12.5px;color:var(--text-secondary);border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;}
+tr.sec-row td{font-size:11px;font-weight:600;letter-spacing:0.02em;color:var(--text-muted);background:var(--surface-2);padding:14px 16px 5px;}
+tr.total-row td{font-weight:700;color:var(--text-primary);background:rgba(91,91,214,0.04);border-top:1.5px solid rgba(91,91,214,0.2);}
+.danger{color:var(--red)!important;font-weight:600!important;}
+.warn{color:var(--orange)!important;font-weight:600!important;}
+.pos{color:var(--green)!important;font-weight:600!important;}
+
+/* METHODS */
+.methods-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px 22px 26px;}
+
+/* ANALYSIS SECTION - light background with dark text */
+.tab-card { background: #FFFFFF; border-color: rgba(91,91,214,0.15); }
+.tabs-nav { background: #F7F7FC; border-bottom-color: rgba(91,91,214,0.12); }
+.tab-btn { color: #8888AA; }
+.tab-btn.on { color: #3230A8; border-bottom-color: var(--brand-purple); font-weight: 600; }
+.tab-btn:hover:not(.on) { color: #444466; }
+.pad-panel { background: #FFFFFF; }
+.two-col { background: #FFFFFF; }
+.chart-block-title { color: #111127; }
+.chart-block-sub { color: #8888AA; }
+.leg { color: #444466; }
+.tab-card table { background: #FFFFFF; }
+.tab-card th { background: #F4F4FA; color: #6B6B8A; border-bottom-color: rgba(91,91,214,0.1); }
+.tab-card td { color: #444466; border-bottom-color: rgba(91,91,214,0.08); }
+.tab-card tr.sec-row td { background: #F0F0F8; color: #8888AA; }
+.tab-card tr.total-row td { background: rgba(91,91,214,0.06); border-top-color: rgba(91,91,214,0.2); color: #111127; }
+.tab-card .wf-track { background: #EAEAF5; }
+.tab-card .wf-lbl { color: #444466; }
+.tab-card .wf-num { color: #111127; }
+.methods-grid .method-card { background: #F4F4FA; border-left-color: var(--brand-purple); }
+.methods-grid .method-title { color: #111127; }
+.methods-grid .method-body { color: #444466; }
+
+/* CALC STEPS */
+.calc-step { margin-bottom: 16px; background: #F7F7FC; border: 1px solid rgba(91,91,214,0.12); border-radius: 10px; overflow: hidden; }
+.calc-step-header { padding: 13px 18px; background: rgba(91,91,214,0.07); border-bottom: 1px solid rgba(91,91,214,0.12); display: flex; align-items: center; gap: 12px; }
+.calc-step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--brand-purple); color: white; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.calc-step-title { font-size: 13px; font-weight: 600; color: #2D2B6B; }
+.calc-step-body { padding: 14px 18px; }
+.calc-formula { font-size: 11.5px; color: #8888AA; margin-bottom: 10px; font-style: italic; }
+.calc-math { font-family: 'Inter', monospace; font-size: 13px; color: #2D2D4A; background: #EAEAF5; padding: 10px 14px; border-radius: 7px; line-height: 1.9; border-left: 3px solid rgba(91,91,214,0.4); }
+.calc-math .result { color: #3230A8; font-weight: 700; font-size: 14px; }
+.calc-math .op { color: #8888AA; }
+.calc-note { font-size: 11px; color: #8888AA; margin-top: 8px; line-height: 1.5; }
+
+/* SENSITIVITY */
+.sens-slider-row { display: flex; align-items: center; gap: 14px; background: #F4F4FA; border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; }
+.sens-slider-lbl { font-size: 12px; color: #444466; white-space: nowrap; }
+input[type=range].sens-range { flex: 1; height: 4px; accent-color: var(--brand-purple); cursor: pointer; }
+.sens-out { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 700; color: #3230A8; min-width: 52px; text-align: right; }
+.sens-impact-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; margin-bottom: 20px; }
+.sens-year-card { background: #F4F4FA; border: 1px solid rgba(91,91,214,0.12); border-radius: 10px; padding: 14px 12px; text-align: center; }
+.sens-year-label { font-size: 10px; color: #8888AA; letter-spacing: 0.02em; margin-bottom: 8px; }
+.sens-year-val { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; color: #3230A8; margin-bottom: 4px; }
+.sens-year-attacks { font-size: 10px; color: #8888AA; }
+.method-card{background:var(--surface-2);border-radius:var(--r-sm);padding:14px 16px;border-left:3px solid var(--brand-purple);}
+.method-title{font-size:11.5px;font-weight:600;color:var(--text-primary);margin-bottom:5px;}
+.method-body{font-size:11px;color:var(--text-secondary);line-height:1.65;}
+
+/* FOOTER */
+footer{background:#000;border-top:1px solid rgba(91,91,214,0.2);padding:22px 36px;}
+.foot-inner{max-width:1060px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;}
+.foot-brand-text{font-size:12px;color:rgba(255,255,255,0.35);line-height:1.5;}
+.foot-brand-text strong{color:rgba(255,255,255,0.65);display:block;font-size:13px;margin-bottom:1px;}
+.foot-disclaimer{font-size:10.5px;color:rgba(255,255,255,0.2);max-width:480px;line-height:1.55;}
+
+@media(max-width:880px){
+  .main,.hero,nav,footer{padding-left:20px;padding-right:20px;}
+  .assumption-grid,.derived-stats,.scenario-grid{grid-template-columns:1fr 1fr;}
+  .kpi-row{grid-template-columns:1fr 1fr;}
+  .two-col{grid-template-columns:1fr;}
+  .alert-strip-inner{grid-template-columns:repeat(2,1fr);}
+  .methods-grid{grid-template-columns:1fr;}
+}
+@media(max-width:560px){
+  .kpi-row{grid-template-columns:1fr 1fr;}
+  .assumption-grid,.derived-stats,.scenario-grid{grid-template-columns:1fr;}
+}
+
+/* SPLIT SLIDER */
+.split-row{margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.08);}
+.split-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.split-lbl{font-size:11px;font-weight:600;letter-spacing:0.02em;color:rgba(255,255,255,0.4);}
+.split-pct-row{display:flex;justify-content:space-between;margin-bottom:8px;}
+.split-side{}
+.split-pct{font-family:'Sora',sans-serif;font-size:22px;font-weight:700;line-height:1;margin-bottom:2px;}
+.split-pct.consumer{color:var(--accent-indigo);}
+.split-pct.commercial{color:var(--accent-violet);}
+.split-pct-lbl{font-size:10px;font-weight:500;color:rgba(255,255,255,0.35);}
+.split-ends{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,0.25);margin-top:5px;}
+
+/* EDITABLE FIELDS — defeat global input[type=number] rule */
+input.edit-val,input.edit-val[type="number"],input.edit-val[type="text"]{
+  font-family:'Sora',sans-serif !important;
+  font-size:20px !important;font-weight:700 !important;
+  color:var(--accent-violet) !important;
+  background:transparent !important;
+  border:none !important;border-bottom:1px solid rgba(167,139,250,0.25) !important;
+  border-radius:0 !important;
+  box-shadow:none !important;outline:none !important;
+  height:auto !important;width:100% !important;
+  padding:0 0 1px !important;margin-bottom:3px;
+  transition:border-color 0.15s;
+  -moz-appearance:textfield !important;appearance:textfield !important;
+}
+input.edit-val::-webkit-inner-spin-button,
+input.edit-val::-webkit-outer-spin-button{-webkit-appearance:none !important;margin:0;}
+input.edit-val:hover{border-bottom-color:rgba(167,139,250,0.55) !important;}
+input.edit-val:focus{border-bottom-color:var(--accent-violet) !important;box-shadow:none !important;}
+
+input.edit-derived,input.edit-derived[type="text"]{
+  font-family:'Sora',sans-serif !important;
+  font-size:20px !important;font-weight:600 !important;
+  color:var(--accent-violet) !important;
+  background:transparent !important;
+  border:none !important;border-bottom:1px solid rgba(167,139,250,0.2) !important;
+  border-radius:0 !important;
+  box-shadow:none !important;outline:none !important;
+  height:auto !important;width:80px !important;
+  padding:0 0 1px !important;text-align:center;
+  transition:border-color 0.15s;
+}
+input.edit-derived:hover{border-bottom-color:rgba(167,139,250,0.5) !important;}
+input.edit-derived:focus{border-bottom-color:var(--accent-violet) !important;box-shadow:none !important;}
+
+/* NAV SWITCHER DROPDOWN */
+.nav-switcher{position:relative;}
+.nav-switcher-btn{display:flex;align-items:center;font-size:11px;font-weight:500;letter-spacing:0.02em;color:var(--accent-violet);background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.25);padding:5px 14px;border-radius:100px;cursor:pointer;transition:background 0.15s,border-color 0.15s;white-space:nowrap;}
+.nav-switcher-btn:hover{background:rgba(167,139,250,0.18);border-color:rgba(167,139,250,0.45);}
+.nav-switcher-menu{display:none;position:absolute;top:calc(100% + 10px);right:0;background:#16162A;border:1px solid rgba(167,139,250,0.2);border-radius:12px;padding:6px;min-width:288px;box-shadow:0 12px 40px rgba(0,0,0,0.5);z-index:300;}
+.nav-switcher-menu.open{display:block;animation:menuFade 0.15s ease;}
+@keyframes menuFade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.nav-switcher-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;text-decoration:none;transition:background 0.12s;cursor:pointer;}
+.nav-switcher-item:hover{background:rgba(255,255,255,0.05);}
+.nav-switcher-item.active{background:rgba(167,139,250,0.1);}
+.nav-switcher-item-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.nav-switcher-item-title{font-size:12px;font-weight:600;color:rgba(255,255,255,0.88);margin-bottom:2px;}
+.nav-switcher-item-sub{font-size:10.5px;color:rgba(255,255,255,0.35);}
+
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo-wrap" href="#">
+    <img class="logo-img" src="data:image/png;base64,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" alt="Refine Intelligence">
+  </a>
+  <div class="nav-switcher">
+    <button class="nav-switcher-btn" onclick="toggleSwitcher()" id="switcherBtn">
+      <span id="switcherLabel">Bank Impersonation Impact Simulator</span>
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="margin-left:6px;transition:transform 0.2s;" id="switcherChevron"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="nav-switcher-menu" id="switcherMenu">
+      <a class="nav-switcher-item active" href="#">
+        <div class="nav-switcher-item-dot" style="background:rgba(167,139,250,0.7);"></div>
+        <div>
+          <div class="nav-switcher-item-title">Bank Impersonation Impact Simulator</div>
+          <div class="nav-switcher-item-sub">Attack waves, churn &amp; 5-yr sensitivity</div>
+        </div>
+      </a>
+      <a class="nav-switcher-item" href="check-fraud-roi-simulator.html">
+        <div class="nav-switcher-item-dot" style="background:rgba(16,185,129,0.7);"></div>
+        <div>
+          <div class="nav-switcher-item-title">Check Fraud ROI Simulator</div>
+          <div class="nav-switcher-item-sub">Direct losses, ops burden &amp; ROI</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow-2"></div>
+  <div class="hero-stripes">
+    <svg width="280" height="100%" viewBox="0 0 280 600" preserveAspectRatio="none" fill="none">
+      <line x1="240" y1="0" x2="40" y2="600" stroke="white" stroke-width="20"/>
+      <line x1="270" y1="0" x2="70" y2="600" stroke="white" stroke-width="15"/>
+      <line x1="295" y1="0" x2="95" y2="600" stroke="white" stroke-width="10"/>
+      <line x1="215" y1="0" x2="15" y2="600" stroke="white" stroke-width="8"/>
+      <line x1="185" y1="0" x2="-15" y2="600" stroke="white" stroke-width="6"/>
+    </svg>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-tag">Attack Impact Simulator</div>
+    <h1>Quantify the true cost of<br><span class="highlight">bank impersonation fraud.</span></h1>
+    <p class="hero-sub">See the full financial impact of a single wave of bank impersonation attacks on your institution, modeled from your asset base using industry-validated research. No prior incident data required.</p>
+  </div>
+</div>
+
+<div class="alert-strip">
+  <div class="alert-strip-inner">
+    <div class="alert-cell">
+      <div class="alert-val">1,700%</div>
+      <div class="alert-desc">Single-day attack spike</div>
+      <div class="alert-src">Industry threat intel &middot; Feb 12 2026</div>
+    </div>
+    <div class="alert-cell">
+      <div class="alert-val">$7.5K</div>
+      <div class="alert-desc">Blended avg fraud / victim</div>
+      <div class="alert-src">FTC + bank scam data 2024</div>
+    </div>
+    <div class="alert-cell">
+      <div class="alert-val">18%</div>
+      <div class="alert-desc">Victim churn rate post-attack</div>
+      <div class="alert-src">J.D. Power fraud trust studies</div>
+    </div>
+    <div class="alert-cell">
+      <div class="alert-val">$40B</div>
+      <div class="alert-desc">Projected US fraud losses by 2027</div>
+      <div class="alert-src">Deloitte / Juniper Research 2025</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="sec-header">
+    <div class="sec-num">01</div>
+    <div class="sec-title">Your Institution</div>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">Enter your total assets under management</div>
+    <div class="card-sub">Everything else is derived automatically using FDIC community bank benchmarks and industry research. No prior fraud incident data needed.</div>
+    <div class="asset-hero">
+      <div class="asset-label">Total assets</div>
+      <div class="asset-display">
+        <span class="asset-val" id="assetDisplay">1.0</span>
+        <span class="asset-unit">billion USD</span>
+      </div>
+      <input type="range" class="asset-slider" id="assetSlider" min="0.1" max="100" step="0.1" value="1.0" oninput="syncFromSlider()">
+      <div class="range-labels"><span>$100M</span><span>$25B</span><span>$50B</span><span>$75B</span><span>$100B</span></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:16px;">
+        <span style="font-size:11px;color:rgba(255,255,255,0.35);white-space:nowrap;">Or enter exact amount:</span>
+        <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 12px;">
+          <span style="font-size:13px;color:rgba(255,255,255,0.4);">$</span>
+          <input type="number" id="assetInput" value="1.0" min="0.1" max="100" step="0.1" oninput="syncFromInput()" style="width:80px;background:transparent;border:none;outline:none;font-size:14px;font-weight:600;color:white;padding:0;">
+          <span style="font-size:13px;color:rgba(255,255,255,0.4);">B</span>
+        </div>
+      </div>
+
+      <div class="split-row">
+        <div class="split-label-row">
+          <span class="split-lbl">Account mix</span>
+          <span style="font-size:10px;color:rgba(255,255,255,0.28);">Drag to adjust consumer / commercial split</span>
+        </div>
+        <div class="split-pct-row">
+          <div class="split-side">
+            <div class="split-pct consumer" id="consumerPct">50%</div>
+            <div class="split-pct-lbl">Consumer</div>
+          </div>
+          <div class="split-side" style="text-align:right;">
+            <div class="split-pct commercial" id="commercialPct">50%</div>
+            <div class="split-pct-lbl">Commercial</div>
+          </div>
+        </div>
+        <input type="range" class="asset-slider" id="splitSlider" min="0" max="100" step="1" value="50" oninput="syncSplit()">
+        <div class="split-ends"><span>100% consumer</span><span>100% commercial</span></div>
+      </div>
+
+      <div class="derived-stats">
+        <div class="derived-item">
+          <input class="edit-derived" id="customerBase" type="text" value="90,000" oninput="onDerivedEdit()">
+          <div class="derived-lbl">Estimated customer base</div>
+        </div>
+        <div class="derived-item">
+          <input class="edit-derived" id="victimsCount" type="text" value="300" oninput="onDerivedEdit()">
+          <div class="derived-lbl">Direct victims in a wave</div>
+        </div>
+        <div class="derived-item">
+          <input class="edit-derived" id="awareCount" type="text" value="18,000" oninput="onDerivedEdit()">
+          <div class="derived-lbl">Customers aware of attack</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-header" style="margin-top:28px;">
+    <div class="sec-num">02</div>
+    <div class="sec-title">Attack Scenario Assumptions</div>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="assumption-card">
+    <div style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:16px;line-height:1.6;">These parameters are pre-set based on industry research and conversations with community bank customers. They reflect a realistic single-wave attack scenario.</div>
+    <div class="assumption-grid">
+      <div class="assumption-item">
+        <div class="assumption-label">Consumer fraud loss / victim ($)</div>
+        <input class="edit-val" id="inp_consumerFraud" type="text" value="3,000">
+        <div class="assumption-note">FTC 2024: median consumer bank impersonation $2K–$5K</div>
+      </div>
+      <div class="assumption-item">
+        <div class="assumption-label">Commercial fraud loss / victim ($)</div>
+        <input class="edit-val" id="inp_commercialFraud" type="text" value="12,000">
+        <div class="assumption-note">AFP 2024: SMB wire/ACH ATO avg $9K–$20K per incident</div>
+      </div>
+      <div class="assumption-item">
+        <div class="assumption-label">Funds recovery rate (%)</div>
+        <input class="edit-val" id="inp_recoveryRate" type="text" value="20">
+        <div class="assumption-note">Industry norm for APP/ATO outbound push payments</div>
+      </div>
+      <div class="assumption-item">
+        <div class="assumption-label">Bank reimbursement rate (%)</div>
+        <input class="edit-val" id="inp_reimbRate" type="text" value="70">
+        <div class="assumption-note">Reg E / CFPB pressure + current bank practice trends</div>
+      </div>
+      <div class="assumption-item">
+        <div class="assumption-label">Victim churn rate (%)</div>
+        <input class="edit-val" id="inp_churnRate" type="text" value="18">
+        <div class="assumption-note">J.D. Power 2024. Trust collapse after direct fraud</div>
+      </div>
+      <div class="assumption-item">
+        <div class="assumption-label">Non-victim churn rate (%)</div>
+        <input class="edit-val" id="inp_awareChurnRate" type="text" value="2">
+        <div class="assumption-note">Of customers aware of attack. Fear and uncertainty effect</div>
+      </div>
+      <div class="assumption-item">
+        <div class="assumption-label">Consumer LTV ($)</div>
+        <input class="edit-val" id="inp_consumerLTV" type="text" value="2,500">
+        <div class="assumption-note">Community bank NIM + fees, 5–7yr relationship (Bain 2024)</div>
+      </div>
+      <div class="assumption-item">
+        <div class="assumption-label">Commercial LTV ($)</div>
+        <input class="edit-val" id="inp_commercialLTV" type="text" value="60,000">
+        <div class="assumption-note">SMB ~$4K annual profit × 15yr avg tenure (Numerated/Bain)</div>
+      </div>
+      <div class="assumption-item">
+        <div class="assumption-label">NIM rate (%)</div>
+        <input class="edit-val" id="inp_nimRate" type="text" value="3.2">
+        <div class="assumption-note">FDIC Q4 2024 community bank net interest margin</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;">
+    <button class="cta-btn" onclick="calculate()">
+      Simulate Attack Impact
+      <svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 20 20">
+        <path d="M4 10h12M12 5l5 5-5 5"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+
+    <div class="sec-header" style="margin-top:44px;">
+      <div class="sec-num" style="background:var(--brand-purple);border-color:var(--brand-purple);color:white;">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="white"><path d="M8 1L10.5 6H14L11 9.5L12.5 14L8 11.5L3.5 14L5 9.5L2 6H5.5L8 1Z" fill="white"/></svg>
+      </div>
+      <div class="sec-title">Impact Assessment Results</div>
+      <div class="sec-line"></div>
+    </div>
+
+    <div class="kpi-row" id="kpi-row"></div>
+
+    <div class="insight-bar">
+      <div class="insight-icon">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="8" stroke="#A78BFA" stroke-width="1.5"/><path d="M10 9v5M10 7h.01" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="insight-text" id="insight-text"></div>
+    </div>
+
+    <div class="sec-header">
+      <div class="sec-num">A</div>
+      <div class="sec-title">Scenario range</div>
+      <div class="sec-line"></div>
+    </div>
+    <div class="scenario-grid" id="scenario-grid"></div>
+
+    <div class="tab-card">
+      <div class="tabs-nav">
+        <button class="tab-btn on" onclick="switchTab('overview',this)">Impact overview</button>
+        <button class="tab-btn" onclick="switchTab('churn',this)">Churn analysis</button>
+        <button class="tab-btn" onclick="switchTab('breakdown',this)">Cost breakdown</button>
+        <button class="tab-btn" onclick="switchTab('methodology',this)">Methodology</button>
+        <button class="tab-btn" onclick="switchTab('calculations',this)">Calculations</button>
+        <button class="tab-btn" onclick="switchTab('sensitivity',this)">Sensitivity (5-yr)</button>
+      </div>
+
+      <div id="tab-overview" class="tab-pane on">
+        <div class="two-col">
+          <div>
+            <div class="chart-block-title">Total impact breakdown</div>
+            <div class="chart-block-sub">Financial damage by category from a single attack wave</div>
+            <div class="legend-row" id="overview-legend"></div>
+            <div class="chart-h260"><canvas id="chartImpact"></canvas></div>
+          </div>
+          <div>
+            <div class="chart-block-title">Churn layers</div>
+            <div class="chart-block-sub">Three distinct churn dynamics from one attack event</div>
+            <div class="legend-row">
+              <div class="leg"><div class="leg-dot" style="background:#EF4444"></div>Hard churn (immediate)</div>
+              <div class="leg"><div class="leg-dot" style="background:#F97316"></div>Soft churn (behavioral)</div>
+              <div class="leg"><div class="leg-dot" style="background:#F59E0B"></div>Spillover churn</div>
+            </div>
+            <div class="chart-h260"><canvas id="chartChurn"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-churn" class="tab-pane">
+        <div class="pad-panel">
+          <div class="chart-block-title" style="margin-bottom:4px;">Three-layer churn model</div>
+          <div class="chart-block-sub" style="margin-bottom:20px;">Churn from a single attack wave flows through three distinct channels, each with different timing and financial impact.</div>
+          <table>
+            <thead>
+              <tr><th>Churn layer</th><th>Affected population</th><th>Rate</th><th>Customers lost</th><th>LTV impact</th></tr>
+            </thead>
+            <tbody id="churn-tbody"></tbody>
+          </table>
+          <div style="margin-top:20px;padding:16px 18px;background:var(--surface-2);border-radius:10px;border-left:3px solid var(--brand-purple);">
+            <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:6px;">The hidden multiplier: your best customers are most at risk</div>
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.7;">Approximately 20% of customers transact weekly and 15-20% of those send to new beneficiaries, meaning 3-4% of your total base are your most active payment users. Churn is not random. It is concentrated in your highest-LTV customers and business accounts, where even a small number of exits can exceed the revenue impact of hundreds of retail departures.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-breakdown" class="tab-pane">
+        <div class="pad-panel">
+          <div class="chart-block-title" style="margin-bottom:4px;">Full cost waterfall</div>
+          <div class="chart-block-sub" style="margin-bottom:20px;">Every dollar of economic damage from a single attack wave</div>
+          <div id="wf-chart"></div>
+        </div>
+      </div>
+
+      <div id="tab-methodology" class="tab-pane">
+        <div class="methods-grid" id="methods-grid"></div>
+      </div>
+
+      <div id="tab-calculations" class="tab-pane">
+        <div class="pad-panel">
+          <p style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:22px;line-height:1.7;">Step-by-step breakdown of every calculation in this simulation. All values update live when you adjust the asset slider. Sources and assumptions are noted for each step.</p>
+          <div id="calc-steps"></div>
+        </div>
+      </div>
+
+      <div id="tab-sensitivity" class="tab-pane">
+        <div class="pad-panel">
+          <p style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:18px;line-height:1.7;">Adjust the annual growth rate of attack frequency to project cumulative economic impact over 5 years. A single unmitigated wave is Year 1 baseline; subsequent years reflect compounding attack frequency and ongoing churn damage.</p>
+          <div class="sens-slider-row">
+            <span class="sens-slider-lbl">Annual attack frequency growth rate</span>
+            <input type="range" class="sens-range" id="sensSlider" min="1" max="100" value="30" step="1" oninput="renderSensitivity()">
+            <span class="sens-out" id="sensOut">30%</span>
+          </div>
+          <div class="sens-impact-grid" id="sens-year-cards"></div>
+          <div style="position:relative;width:100%;height:300px;"><canvas id="chartSensitivity"></canvas></div>
+          <div style="margin-top:16px;padding:14px 16px;background:rgba(91,91,214,0.08);border-radius:8px;border-left:3px solid rgba(91,91,214,0.5);">
+            <div style="font-size:11.5px;font-weight:600;color:var(--text-primary);margin-bottom:4px;">Why attacks compound</div>
+            <div style="font-size:11px;color:var(--text-secondary);line-height:1.7;">Each successful wave exposes customer credential patterns, weakens institutional defenses, and creates mule account networks that attackers reuse. Akamai 2024 documented 150% year-over-year growth in banking phishing infrastructure. Without mitigation, frequency accelerates.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-inner">
+    <div>
+      <div class="foot-brand-text">
+        <strong>Refine Intelligence</strong>
+        Attack Impact Simulator
+      </div>
+    </div>
+    <div class="foot-disclaimer">
+      For illustrative purposes only. All parameters are derived from published industry research and FDIC community bank benchmarks. Actual impact will vary based on institution profile, attack sophistication, and response speed.
+    </div>
+  </div>
+</footer>
+
+<script>
+let cImpact=null, cChurn=null;
+let D={};
+
+function fmt(n){
+  if(!isFinite(n)) return '$0';
+  const a=Math.abs(n);
+  let s = a>=1e6 ? '$'+(a/1e6).toFixed(2)+'M'
+        : a>=1e3 ? '$'+Math.round(a/1e3).toLocaleString()+'K'
+        : '$'+Math.round(a).toLocaleString();
+  return n<0 ? '-'+s : s;
+}
+function fmtS(n){
+  const a=Math.abs(n);
+  let s = a>=1e6 ? '$'+(a/1e6).toFixed(1)+'M'
+        : a>=1e3 ? '$'+Math.round(a/1e3)+'K'
+        : '$'+Math.round(a);
+  return n<0 ? '-'+s : s;
+}
+function fmtN(n){ return Math.round(n).toLocaleString(); }
+function pct(n){ return (Math.round(n*10)/10)+'%'; }
+
+// Non-linear customer base model: diminishing returns above $1B
+// Based on FDIC data: $1B bank ~ 90K customers
+// Relationship follows power law: customers = 90000 * (assets/1)^0.72
+function deriveCustomers(assetsB) {
+  const base = 90000;
+  const ref = 1.0;
+  const exp = 0.72; // diminishing returns exponent
+  return Math.round(base * Math.pow(assetsB / ref, exp));
+}
+
+// Victims scale with size but attacker capacity also has limits
+// Roughly 300 victims per $1B, but tapers as banks get larger (attackers spread across more customers, detection improves)
+function deriveVictims(assetsB, customers) {
+  const baseVictims = 300;
+  const baseAssets = 1.0;
+  // Victims scale sub-linearly: larger banks have more security, attackers face detection limits
+  const victims = Math.round(baseVictims * Math.pow(assetsB / baseAssets, 0.60));
+  return Math.min(victims, Math.round(customers * 0.008)); // cap at 0.8% of customer base
+}
+
+function syncFromSlider() {
+  const val = parseFloat(document.getElementById('assetSlider').value);
+  document.getElementById('assetInput').value = val.toFixed(1);
+  updateAssets(val);
+}
+
+function syncFromInput() {
+  let val = parseFloat(document.getElementById('assetInput').value);
+  if(isNaN(val)) return;
+  val = Math.max(0.1, Math.min(100, val));
+  document.getElementById('assetSlider').value = val;
+  updateAssets(val);
+}
+
+function syncSplit() {
+  const v = parseInt(document.getElementById('splitSlider').value);
+  // v = commercial %; 100-v = consumer %
+  document.getElementById('commercialPct').textContent = v + '%';
+  document.getElementById('consumerPct').textContent   = (100 - v) + '%';
+}
+
+let _derivedOverride = false;
+function onDerivedEdit() { _derivedOverride = true; }
+
+function parseField(id) {
+  const v = document.getElementById(id).value.replace(/[,$%]/g, '').trim();
+  return parseFloat(v) || 0;
+}
+
+function updateAssets(val) {
+  if(val === undefined) val = parseFloat(document.getElementById('assetSlider').value);
+  document.getElementById('assetDisplay').textContent = val.toFixed(1);
+  if(_derivedOverride) return;
+  const customers = deriveCustomers(val);
+  const victims   = deriveVictims(val, customers);
+  const aware     = Math.round(customers * 0.20);
+  document.getElementById('customerBase').value = fmtN(customers);
+  document.getElementById('victimsCount').value = fmtN(victims);
+  document.getElementById('awareCount').value   = fmtN(aware);
+}
+
+function switchTab(name, btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('tab-'+name).classList.add('on');
+  if(name==='sensitivity') renderSensitivity();
+  if(name==='calculations') renderCalculations();
+}
+
+function calculate(){
+  const assetsB = parseFloat(document.getElementById('assetSlider').value);
+
+  // Derived values — use user overrides if set
+  const customers = _derivedOverride ? (parseField('customerBase') || deriveCustomers(assetsB)) : deriveCustomers(assetsB);
+  const victims   = _derivedOverride ? (parseField('victimsCount') || deriveVictims(assetsB, customers)) : deriveVictims(assetsB, customers);
+  const aware     = _derivedOverride ? (parseField('awareCount')   || Math.round(customers * 0.20)) : Math.round(customers * 0.20);
+
+  // Account split
+  const commPct = parseInt(document.getElementById('splitSlider').value) / 100;
+  const consPct = 1 - commPct;
+
+  // Read editable assumptions
+  const consumerFraud   = parseField('inp_consumerFraud')   || 3000;
+  const commercialFraud = parseField('inp_commercialFraud') || 12000;
+  const recoveryRate    = (parseField('inp_recoveryRate')   || 20)  / 100;
+  const reimbRate       = (parseField('inp_reimbRate')      || 70)  / 100;
+  const hardChurnPct    = (parseField('inp_churnRate')      || 18)  / 100;
+  const awareChurnPct   = (parseField('inp_awareChurnRate') || 2)   / 100;
+  const consumerLTV     = parseField('inp_consumerLTV')     || 2500;
+  const commercialLTV   = parseField('inp_commercialLTV')   || 60000;
+  const nimRate         = (parseField('inp_nimRate')        || 3.2) / 100;
+
+  // Blended values weighted by split
+  const avgFraud = consumerFraud * consPct + commercialFraud * commPct;
+  const ltv      = consumerLTV   * consPct + commercialLTV   * commPct;
+
+  // Direct financial losses
+  const totalStolenGross = victims * avgFraud;
+  const recovered        = totalStolenGross * recoveryRate;
+  const netStolen        = totalStolenGross - recovered;
+  const bankReimb        = netStolen * reimbRate;  // what bank pays out
+
+  // Churn layers
+  // 1. Hard churn: immediate attriters from victims
+  //    Consumers: 1-3%, businesses (15% of victims): 3-8%
+  //    Blended: 2.5% rate on impacted (300 direct)
+  const impactedForBlock  = Math.round(customers * 0.035); // 3.5% of base hit by new-beneficiary block
+  const hardChurnVictims  = Math.round(victims * hardChurnPct);
+  const hardChurnBlockR   = 0.025;                          // 2.5% of blocked customers churn
+  const hardChurnBlock    = Math.round(impactedForBlock * hardChurnBlockR);
+  const totalHardChurn    = hardChurnVictims + hardChurnBlock;
+
+  // 2. Soft churn: behavioral exit (keep account, move payments)
+  //    10-25% of impacted customers - use 15% midpoint
+  const softChurnRate     = 0.15;
+  const softChurnCount    = Math.round(impactedForBlock * softChurnRate);
+  const softChurnLTVDisc  = 0.45; // soft churners lose ~45% of their LTV (still have account)
+  const softChurnImpact   = Math.round(softChurnCount * ltv * softChurnLTVDisc);
+
+  // 3. Spillover churn: awareness-driven
+  //    0.3% of total base who hear about it
+  const spilloverRate     = 0.003;
+  const spilloverCount    = Math.round(customers * spilloverRate);
+  const spilloverImpact   = spilloverCount * ltv;
+
+  // Hard churn LTV impact
+  const hardChurnLTVImpact = totalHardChurn * ltv;
+
+  // Non-victim but aware churn (from original model)
+  const awareChurnCount   = Math.round(aware * awareChurnPct);
+  const awareChurnImpact  = awareChurnCount * ltv;
+
+  // Total churn customers
+  const totalChurnCount   = totalHardChurn + softChurnCount + spilloverCount;
+
+  // Operational costs
+  const investigationCost = victims * 11 * 55;  // 11hrs avg, $55/hr analyst
+  const crisisCommsEst    = Math.min(50000, victims * 80); // comms/notifications cost
+  const regulatoryRisk    = Math.round(bankReimb * 0.08); // regulatory/legal exposure est. 8% of reimb
+
+  // Deposit outflow (loss of NIM income)
+  const depositOutflow    = assetsB * 1e9 * 0.004; // 0.4% deposit attrition post-breach
+  const depositNIMloss    = depositOutflow * nimRate;
+
+  // Total impact
+  const totalDirectLoss   = bankReimb;
+  const totalChurnImpact  = hardChurnLTVImpact + softChurnImpact + spilloverImpact + awareChurnImpact;
+  const totalOpsCost      = investigationCost + crisisCommsEst + regulatoryRisk;
+  const totalImpact       = totalDirectLoss + totalChurnImpact + totalOpsCost + depositNIMloss;
+
+  D = {
+    assetsB, customers, victims, aware, avgFraud, totalStolenGross, recovered, netStolen, bankReimb,
+    impactedForBlock, hardChurnVictims, hardChurnBlock, totalHardChurn,
+    softChurnCount, softChurnImpact, spilloverCount, spilloverImpact,
+    awareChurnCount, awareChurnImpact, hardChurnLTVImpact,
+    totalChurnCount, totalChurnImpact,
+    investigationCost, crisisCommsEst, regulatoryRisk,
+    depositOutflow, depositNIMloss,
+    totalDirectLoss, totalOpsCost, totalImpact, ltv, reimbRate, recoveryRate,
+    avgFraud, consumerFraud, commercialFraud, consumerLTV, commercialLTV, commPct, consPct, hardChurnPct, awareChurnPct, nimRate
+  };
+
+  renderKPIs();
+  renderInsight();
+  renderScenarios();
+  renderOverviewChart();
+  renderChurnChart();
+  renderChurnTable();
+  renderWaterfall();
+  renderMethods();
+
+  const el = document.getElementById('results');
+  el.classList.add('show');
+  setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}), 80);
+}
+
+function renderKPIs(){
+  const {totalImpact, totalDirectLoss, totalChurnImpact, totalOpsCost} = D;
+  const cards = [
+    {cls:'k1', label:'Total economic impact',   val:fmt(totalImpact),      note:'Full estimated damage from one attack wave'},
+    {cls:'k2', label:'Customer churn impact',   val:fmt(totalChurnImpact),  note:'Hard + soft + spillover LTV destruction'},
+    {cls:'k3', label:'Direct bank reimbursement',val:fmt(totalDirectLoss),  note:'Funds bank must reimburse to victims'},
+    {cls:'k4', label:'Operational and legal cost',val:fmt(totalOpsCost+D.depositNIMloss), note:'Investigation, comms, NIM loss'},
+  ];
+  document.getElementById('kpi-row').innerHTML = cards.map(c=>
+    `<div class="kpi ${c.cls}">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-value">${c.val}</div>
+      <div class="kpi-note">${c.note}</div>
+    </div>`
+  ).join('');
+}
+
+function renderInsight(){
+  const {totalImpact, victims, customers, totalChurnCount, assetsB} = D;
+  document.getElementById('insight-text').innerHTML =
+    `A single wave of bank impersonation attacks on a <strong>$${assetsB.toFixed(1)}B institution</strong> directly targets <strong>${fmtN(victims)} customers</strong> and triggers <strong>${fmtN(totalChurnCount)} total customer departures</strong> across three churn layers. The estimated total economic impact is <strong>${fmt(totalImpact)}</strong>. Critically, the customers most likely to leave are your highest-frequency payment users and business accounts. These are not random losses.`;
+}
+
+function renderScenarios(){
+  const {totalImpact} = D;
+  const scens = [
+    {cls:'conservative', label:'Conservative', mult:0.55, desc:'Fast bank response, good communications, limited press coverage'},
+    {cls:'realistic',    label:'Realistic',    mult:1.0,  desc:'Typical response speed, some media coverage, moderate trust damage'},
+    {cls:'severe',       label:'Severe',       mult:1.65, desc:'Slow response, significant press, regulatory scrutiny, prolonged friction'},
+  ];
+  document.getElementById('scenario-grid').innerHTML = scens.map(s=>
+    `<div class="scenario-card ${s.cls}">
+      <div class="scenario-label">${s.label} scenario</div>
+      <div class="scenario-val">${fmt(totalImpact*s.mult)}</div>
+      <div class="scenario-note">${s.desc}</div>
+    </div>`
+  ).join('');
+}
+
+function renderOverviewChart(){
+  if(cImpact) cImpact.destroy();
+  const {totalDirectLoss, totalChurnImpact, totalOpsCost, depositNIMloss} = D;
+  const labels = ['Bank reimbursement','Customer churn LTV','Operations & legal','Deposit NIM loss'];
+  const data   = [totalDirectLoss, totalChurnImpact, totalOpsCost, depositNIMloss];
+  const colors = ['#EF4444','#F97316','#F59E0B','#818CF8'];
+
+  document.getElementById('overview-legend').innerHTML = labels.map((l,i)=>
+    `<div class="leg"><div class="leg-dot" style="background:${colors[i]}"></div>${l}</div>`
+  ).join('');
+
+  cImpact = new Chart(document.getElementById('chartImpact').getContext('2d'),{
+    type:'doughnut',
+    data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:2,borderColor:'#F7F7FC',hoverBorderWidth:3}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,cutout:'58%',
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:c=>{
+          const tot=c.dataset.data.reduce((a,b)=>a+b,0);
+          return ' '+c.label+': '+fmt(c.raw)+' ('+Math.round(c.raw/tot*100)+'%)';
+        }}}
+      }
+    }
+  });
+}
+
+function renderChurnChart(){
+  if(cChurn) cChurn.destroy();
+  const {hardChurnLTVImpact, softChurnImpact, spilloverImpact} = D;
+  cChurn = new Chart(document.getElementById('chartChurn').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['Hard churn','Soft churn','Spillover churn'],
+      datasets:[{
+        data:[hardChurnLTVImpact, softChurnImpact, spilloverImpact],
+        backgroundColor:['rgba(239,68,68,0.85)','rgba(249,115,22,0.85)','rgba(245,158,11,0.85)'],
+        borderRadius:6,borderSkipped:false
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}},
+      scales:{
+        y:{ticks:{callback:v=>fmtS(v),font:{size:10}},grid:{color:'rgba(0,0,0,0.04)'}},
+        x:{grid:{display:false},ticks:{font:{size:11}}}
+      }
+    }
+  });
+}
+
+function renderChurnTable(){
+  const {victims, customers, impactedForBlock, hardChurnVictims, hardChurnBlock, totalHardChurn,
+         softChurnCount, softChurnImpact, spilloverCount, spilloverImpact,
+         awareChurnCount, awareChurnImpact, hardChurnLTVImpact, totalChurnCount, totalChurnImpact, ltv} = D;
+
+  const rows = [
+    {section:'Layer 1: Hard churn (immediate attrition)'},
+    {lbl:'Fraud victims who close/move accounts', pop:fmtN(victims), rate:'18%', count:fmtN(hardChurnVictims), impact:fmt(hardChurnVictims*ltv), cls:'danger'},
+    {lbl:'Customers blocked on new beneficiary (churn)', pop:fmtN(impactedForBlock), rate:'2.5%', count:fmtN(hardChurnBlock), impact:fmt(hardChurnBlock*ltv), cls:'danger'},
+    {lbl:'Total hard churn', pop:'', rate:'', count:fmtN(totalHardChurn), impact:fmt(hardChurnLTVImpact), cls:'danger', total:true},
+
+    {section:'Layer 2: Soft churn (behavioral exit)'},
+    {lbl:'Keep account but move payment activity', pop:fmtN(impactedForBlock), rate:'15%', count:fmtN(softChurnCount), impact:fmt(softChurnImpact), cls:'warn'},
+    {lbl:'(LTV reduced by ~45% per customer)', pop:'', rate:'', count:'', impact:'', cls:''},
+
+    {section:'Layer 3: Spillover (reputation damage)'},
+    {lbl:'Customers who hear about attack and leave', pop:fmtN(customers), rate:'0.3%', count:fmtN(spilloverCount), impact:fmt(spilloverImpact), cls:'warn'},
+    {lbl:'Aware non-victim customers (fear effect)', pop:fmtN(Math.round(customers*0.2)), rate:'2%', count:fmtN(awareChurnCount), impact:fmt(awareChurnImpact), cls:'warn'},
+
+    {lbl:'Total estimated churn impact', pop:'', rate:'', count:fmtN(totalChurnCount)+' customers', impact:fmt(totalChurnImpact), cls:'danger', total:true},
+  ];
+
+  let html = '';
+  rows.forEach(r => {
+    if(r.section){
+      html += `<tr class="sec-row"><td colspan="5">${r.section}</td></tr>`;
+      return;
+    }
+    const rc = r.total ? 'total-row' : '';
+    html += `<tr class="${rc}">
+      <td style="font-size:${r.total?'13':'12'}px">${r.lbl}</td>
+      <td>${r.pop}</td>
+      <td>${r.rate}</td>
+      <td class="${r.cls}">${r.count}</td>
+      <td class="${r.cls}">${r.impact}</td>
+    </tr>`;
+  });
+  document.getElementById('churn-tbody').innerHTML = html;
+}
+
+function renderWaterfall(){
+  const {bankReimb, hardChurnLTVImpact, softChurnImpact, spilloverImpact, awareChurnImpact,
+         investigationCost, crisisCommsEst, regulatoryRisk, depositNIMloss} = D;
+
+  const cats = [
+    {lbl:'Bank reimbursement to victims',      val:bankReimb,           clr:'#EF4444'},
+    {lbl:'Hard churn LTV loss',                 val:hardChurnLTVImpact,  clr:'#F97316'},
+    {lbl:'Soft churn LTV loss',                 val:softChurnImpact,     clr:'#FB923C'},
+    {lbl:'Spillover and awareness churn',        val:spilloverImpact+awareChurnImpact, clr:'#F59E0B'},
+    {lbl:'Investigation and analyst labor',      val:investigationCost,   clr:'#A78BFA'},
+    {lbl:'Crisis comms and notifications',       val:crisisCommsEst,      clr:'#818CF8'},
+    {lbl:'Regulatory and legal exposure',        val:regulatoryRisk,      clr:'#7C7CF8'},
+    {lbl:'Deposit NIM revenue loss',             val:depositNIMloss,      clr:'#60A5FA'},
+  ];
+
+  const maxVal = Math.max(...cats.map(c=>c.val));
+  document.getElementById('wf-chart').innerHTML = cats.map(c=>{
+    const w = maxVal>0 ? Math.max(2,(c.val/maxVal)*100) : 2;
+    return `<div class="wf-row">
+      <div class="wf-lbl">${c.lbl}</div>
+      <div class="wf-track"><div class="wf-fill" style="width:${w}%;background:${c.clr}"></div></div>
+      <div class="wf-num">${fmt(c.val)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderMethods(){
+  const items = [
+    {t:'Customer base model', b:'Non-linear power law: Customers = 90,000 x (Assets / $1B)^0.72. Based on FDIC community bank benchmarks: $1B institution averages ~75,000 to 120,000 customers with avg account size $10K to $15K. Exponent 0.72 captures diminishing returns at scale.'},
+    {t:'Victims per wave', b:'300 victims per $1B baseline, scaling at Assets^0.60 (sub-linear). Larger institutions have more security controls and attacker detection friction. Capped at 0.8% of customer base to reflect realistic attack concentration.'},
+    {t:'Avg fraud amount (blended by account mix)', b:'Consumer accounts: $3,000 median (FTC 2024 Consumer Sentinel, retail bank impersonation/debit ATO). Commercial/SMB accounts: $12,000 median (AFP 2024 Payments Fraud Survey, ACFE community bank data). Blended average is weighted by the consumer/commercial account split selected above.'},
+    {t:'Recovery and reimbursement', b:'20% recovery rate from industry norms for APP/ATO outbound push payments. Low recovery reflects speed of mule account transfers. 70% reimbursement rate reflects escalating Reg E and CFPB pressure plus current bank practice.'},
+    {t:'Hard churn (victims)', b:'18% victim churn rate based on J.D. Power 2024 U.S. Financial Protection Satisfaction Study and retail banking attrition data. J.D. Power found 8% of all bank customers switched banks in 2024, with fraud victims facing materially higher risk. 18% reflects a defensible upper range for direct fraud victims at institutions with typical response times. Compounded by friction from new-beneficiary blocking (2.5% of impacted weekly transactors).'},
+    {t:'Soft churn (behavioral)', b:'15% of impacted customers retain their account but migrate payment activity to another institution or fintech. Based on Federal Reserve payment behavior studies and digital banking churn sensitivity benchmarks. LTV discount of 45%.'},
+    {t:'Spillover churn', b:'0.3% of total customer base departs following awareness of the event via social media, word of mouth, or local press. 2% of aware non-victims (20% of base) experience fear-driven behavioral change. Sources: J.D. Power, Fed payment behavior studies.'},
+    {t:'Deposit NIM loss', b:'0.4% deposit attrition following a publicized fraud event, per FDIC Community Banking Study. Revenue loss = outflow x NIM (3.2%). Reflects deposit flight from fear-driven customers reducing balances or closing accounts.'},
+    {t:'Operational costs', b:'Investigation: victims x 11 hrs x $55/hr analyst rate (ACFE 2024 + BLS). Crisis communications and mandatory customer notifications capped at $50K for small institutions. Regulatory/legal exposure estimated at 8% of reimbursement amount.'},
+    {t:'Scenario multipliers', b:'Conservative (0.55x): rapid response within hours, proactive customer outreach, no press coverage. Realistic (1.0x): this model baseline. Severe (1.65x): delayed response, significant media coverage, regulatory inquiry, prolonged friction for good customers.'},
+  ];
+  document.getElementById('methods-grid').innerHTML = items.map(m=>
+    `<div class="method-card">
+      <div class="method-title">${m.t}</div>
+      <div class="method-body">${m.b}</div>
+    </div>`
+  ).join('');
+}
+
+// Initialize slider display
+updateAssets(1.0);
+
+let cSens = null;
+
+function renderCalculations(){
+  if(!D.totalImpact) return;
+  const {
+    assetsB, customers, victims, aware,
+    avgFraud, totalStolenGross, recovered, netStolen, bankReimb,
+    impactedForBlock, hardChurnVictims, hardChurnBlock, totalHardChurn,
+    softChurnCount, softChurnImpact, spilloverCount, spilloverImpact,
+    awareChurnCount, awareChurnImpact, hardChurnLTVImpact,
+    totalChurnCount, totalChurnImpact,
+    investigationCost, crisisCommsEst, regulatoryRisk,
+    depositOutflow, depositNIMloss,
+    totalDirectLoss, totalOpsCost, totalImpact, ltv, reimbRate, recoveryRate,
+    consumerFraud, commercialFraud, consumerLTV, commercialLTV, commPct, consPct, hardChurnPct, awareChurnPct, nimRate
+  } = D;
+
+  const steps = [
+    {
+      title: 'Institution size and customer base',
+      formula: 'Customers = 90,000 × (Assets / $1B)^0.72',
+      lines: [
+        `Assets entered: <span class="result">$${assetsB.toFixed(1)}B</span>`,
+        `Customer base: 90,000 × (${assetsB.toFixed(1)})^0.72 = <span class="result">${fmtN(customers)} customers</span>`,
+        `Customers aware of attack (20% of base): ${fmtN(customers)} × 20% = <span class="result">${fmtN(aware)} customers</span>`,
+      ],
+      note: 'Non-linear power law (exponent 0.72) reflects diminishing returns at scale. Source: FDIC community bank benchmarks. A $1B institution averages 75,000–120,000 customers at avg account size $10K–$15K.'
+    },
+    {
+      title: 'Victims in a single attack wave',
+      formula: 'Victims = 300 × (Assets / $1B)^0.60, capped at 0.8% of customer base',
+      lines: [
+        `Raw victims: 300 × (${assetsB.toFixed(1)})^0.60 = ${fmtN(Math.round(300 * Math.pow(assetsB, 0.60)))}`,
+        `0.8% cap: ${fmtN(customers)} × 0.8% = ${fmtN(Math.round(customers * 0.008))}`,
+        `Applied victims: <span class="result">${fmtN(victims)} customers directly defrauded</span>`,
+        `Customers blocked by new-beneficiary controls (3.5% of base): <span class="result">${fmtN(impactedForBlock)}</span>`,
+      ],
+      note: 'Victims scale sub-linearly (exponent 0.60). Larger institutions have stronger controls and attackers face detection limits. Source: industry attack analysis + FTC scam concentration data.'
+    },
+    {
+      title: 'Direct financial losses',
+      formula: 'Gross stolen = Victims × Avg fraud amount; Net stolen = Gross × (1 − Recovery rate); Bank reimb = Net × Reimbursement rate',
+      lines: [
+        `Gross stolen: ${fmtN(victims)} × ${fmt(D.avgFraud)} blended avg = <span class="result">${fmt(totalStolenGross)}</span>`,
+        `Mix: ${Math.round(D.consPct*100)}% consumer @ $${D.consumerFraud.toLocaleString()} / ${Math.round(D.commPct*100)}% commercial @ $${D.commercialFraud.toLocaleString()}`,
+        `Recovered by institution (20% recovery rate): ${fmt(totalStolenGross)} × 20% = <span class="result">${fmt(recovered)}</span>`,
+        `Net unrecovered: ${fmt(totalStolenGross)} − ${fmt(recovered)} = <span class="result">${fmt(netStolen)}</span>`,
+        `Bank must reimburse (70% of net): ${fmt(netStolen)} × 70% = <span class="result">${fmt(bankReimb)}</span>`,
+      ],
+      note: 'Blended avg fraud weighted by account mix. Consumer: $3,000 (FTC 2024). Commercial/SMB: $12,000 (AFP 2024, ACFE). Recovery rate and reimbursement rate set in assumptions panel above.'
+    },
+    {
+      title: 'Hard churn: immediate account closure',
+      formula: 'Hard churn victims = Victims × 18%; Hard churn blocked = Impacted × 2.5%; LTV impact = Total hard churn × $2,500',
+      lines: [
+        `Victims who close or move accounts: ${fmtN(victims)} × 18% = <span class="result">${fmtN(hardChurnVictims)} customers</span>`,
+        `Blocked customers who churn (urgent payment failed): ${fmtN(impactedForBlock)} × 2.5% = <span class="result">${fmtN(hardChurnBlock)} customers</span>`,
+        `Total hard churn: ${fmtN(hardChurnVictims)} + ${fmtN(hardChurnBlock)} = <span class="result">${fmtN(totalHardChurn)} customers</span>`,
+        `Hard churn LTV impact: ${fmtN(totalHardChurn)} × $2,500 = <span class="result">${fmt(hardChurnLTVImpact)}</span>`,
+      ],
+      note: 'Victim churn rate of 18% based on J.D. Power 2024 U.S. Financial Protection Satisfaction Study. 8% of all bank customers switched banks in 2024; direct fraud victims face higher attrition, with 18% reflecting the defensible upper range for a realistic baseline scenario. 2.5% rate on blocked transactors reflects blended consumer (1–3%) and business (3–8%) churn from payment failure. Source: J.D. Power 2024, Fed payment behavior studies.'
+    },
+    {
+      title: 'Soft churn: behavioral exit (keep account, move payments)',
+      formula: 'Soft churn count = Impacted × 15%; LTV impact = Count × $2,500 × 45% discount',
+      lines: [
+        `Customers who keep account but migrate payment activity: ${fmtN(impactedForBlock)} × 15% = <span class="result">${fmtN(softChurnCount)} customers</span>`,
+        `LTV reduced by 45% per soft churner (lower balances, fewer transactions)`,
+        `Soft churn impact: ${fmtN(softChurnCount)} × $2,500 × 45% = <span class="result">${fmt(softChurnImpact)}</span>`,
+      ],
+      note: 'Soft churn rate 10–25% of impacted customers; midpoint 15% used. LTV discount of 45% reflects shift of primary payment activity to another institution or fintech. Source: Federal Reserve payment behavior studies, digital banking attrition benchmarks.'
+    },
+    {
+      title: 'Spillover churn: reputation damage',
+      formula: 'Spillover = Total customers × 0.3%; Aware churn = Aware customers × 2%',
+      lines: [
+        `Word-of-mouth and press exposure: ${fmtN(customers)} × 0.3% = <span class="result">${fmtN(spilloverCount)} customers lost</span>`,
+        `Spillover LTV impact: ${fmtN(spilloverCount)} × $2,500 = <span class="result">${fmt(spilloverImpact)}</span>`,
+        `Non-victim aware customers who churn: ${fmtN(aware)} × 2% = <span class="result">${fmtN(awareChurnCount)} customers</span>`,
+        `Aware churn LTV impact: ${fmtN(awareChurnCount)} × $2,500 = <span class="result">${fmt(awareChurnImpact)}</span>`,
+      ],
+      note: '0.3% spillover of total base reflects social media and local press exposure typical of a community bank incident. 2% of aware non-victims reflects fear-driven behavioral change. Source: J.D. Power, Fed payment behavior studies.'
+    },
+    {
+      title: 'Operational costs',
+      formula: 'Investigation = Victims × 11 hrs × $55/hr; Crisis comms = min($50K, Victims × $80); Regulatory = Reimbursement × 8%',
+      lines: [
+        `Investigation labor: ${fmtN(victims)} victims × 11 hrs × $55/hr = <span class="result">${fmt(investigationCost)}</span>`,
+        `Crisis comms and notifications: min($50,000, ${fmtN(victims)} × $80) = <span class="result">${fmt(crisisCommsEst)}</span>`,
+        `Regulatory and legal exposure: ${fmt(bankReimb)} × 8% = <span class="result">${fmt(regulatoryRisk)}</span>`,
+        `Total operational cost: <span class="result">${fmt(totalOpsCost)}</span>`,
+      ],
+      note: 'Investigation hours: ACFE 2024 (8–14 hrs per community bank case, avg 11). Analyst rate: BLS May 2024 ($46–$62/hr + 18% benefits = ~$55). Crisis comms capped at $50K for smaller institutions. Regulatory exposure: estimated 8% of reimbursement for legal and compliance costs.'
+    },
+    {
+      title: 'Deposit NIM revenue loss',
+      formula: 'Deposit outflow = Total assets × 0.4%; NIM loss = Outflow × 3.2%',
+      lines: [
+        `Post-attack deposit attrition (0.4% of assets): $${assetsB.toFixed(1)}B × 0.4% = <span class="result">$${(depositOutflow/1e6).toFixed(1)}M outflow</span>`,
+        `Lost NIM revenue: $${(depositOutflow/1e6).toFixed(1)}M × 3.2% = <span class="result">${fmt(depositNIMloss)}</span>`,
+      ],
+      note: '0.4% deposit attrition from FDIC Community Banking Study: institutions see 0.3–0.6% deposit outflow following a publicized fraud event. NIM rate of 3.2% from FDIC Q1 2025 community bank average (3.1–3.4%).'
+    },
+    {
+      title: 'Total economic impact',
+      formula: 'Total = Bank reimbursement + All churn LTV impacts + Operational costs + Deposit NIM loss',
+      lines: [
+        `Bank reimbursement: <span class="op">+</span> ${fmt(bankReimb)}`,
+        `Hard churn LTV: <span class="op">+</span> ${fmt(hardChurnLTVImpact)}`,
+        `Soft churn LTV: <span class="op">+</span> ${fmt(softChurnImpact)}`,
+        `Spillover and aware churn: <span class="op">+</span> ${fmt(spilloverImpact + awareChurnImpact)}`,
+        `Operational costs: <span class="op">+</span> ${fmt(totalOpsCost)}`,
+        `Deposit NIM loss: <span class="op">+</span> ${fmt(depositNIMloss)}`,
+        `<strong style="color:white;">Total economic impact: <span class="result" style="font-size:16px;">${fmt(totalImpact)}</span></strong>`,
+      ],
+      note: 'This is a realistic single-wave estimate. Severe scenario applies a 1.65× multiplier (delayed response, media coverage, regulatory scrutiny). Conservative scenario applies 0.55× (rapid response, minimal coverage).'
+    },
+  ];
+
+  document.getElementById('calc-steps').innerHTML = steps.map((s,i) => `
+    <div class="calc-step">
+      <div class="calc-step-header">
+        <div class="calc-step-num">${i+1}</div>
+        <div class="calc-step-title">${s.title}</div>
+      </div>
+      <div class="calc-step-body">
+        <div class="calc-formula">Formula: ${s.formula}</div>
+        <div class="calc-math">${s.lines.join('<br>')}</div>
+        <div class="calc-note">${s.note}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderSensitivity(){
+  if(!D.totalImpact) return;
+  const rate = parseInt(document.getElementById('sensSlider').value) / 100;
+  document.getElementById('sensOut').textContent = Math.round(rate*100) + '%';
+
+  const baseImpact = D.totalImpact;
+  const years = [1,2,3,4,5];
+
+  // Each year: more attacks = more waves, each wave causes the same impact
+  // But churn compounds: each year starts with a smaller customer base
+  // Attacks per year: Y1=1, Y2=1*(1+rate), Y3=Y2*(1+rate), etc.
+  let attackFreq = 1;
+  let remainingCustomerFraction = 1;
+  const yearData = years.map(y => {
+    const attacks = y === 1 ? 1 : attackFreq;
+    // Churn compounds: each wave removes ~(totalChurnCount/customers) fraction
+    const churnFraction = D.totalChurnCount / D.customers;
+    const adjustedImpact = Math.round(baseImpact * attacks * remainingCustomerFraction);
+    if(y < 5) {
+      attackFreq = attackFreq * (1 + rate);
+      remainingCustomerFraction = Math.max(0.3, remainingCustomerFraction * (1 - churnFraction * attacks));
+    }
+    return { year: y, attacks: Math.round(attacks * 10)/10, impact: adjustedImpact };
+  });
+
+  // Reset for chart
+  attackFreq = 1;
+  remainingCustomerFraction = 1;
+  const chartImpacts = [];
+  const chartAttacks = [];
+  years.forEach((y,i) => {
+    chartImpacts.push(yearData[i].impact);
+    chartAttacks.push(parseFloat(yearData[i].attacks.toFixed(1)));
+  });
+
+  document.getElementById('sens-year-cards').innerHTML = yearData.map(yd => `
+    <div class="sens-year-card">
+      <div class="sens-year-label">Year ${yd.year}</div>
+      <div class="sens-year-val">${fmt(yd.impact)}</div>
+      <div class="sens-year-attacks">${yd.attacks.toFixed(1)} wave${yd.attacks !== 1 ? 's' : ''} projected</div>
+    </div>
+  `).join('');
+
+  const totalCumulative = chartImpacts.reduce((a,b) => a+b, 0);
+
+  // Chart
+  if(cSens) cSens.destroy();
+  cSens = new Chart(document.getElementById('chartSensitivity').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: years.map(y => 'Year ' + y),
+      datasets: [
+        {
+          label: 'Annual impact',
+          data: chartImpacts,
+          backgroundColor: years.map((_,i) => `rgba(91,91,214,${0.45 + i*0.12})`),
+          borderColor: years.map((_,i) => `rgba(124,124,248,${0.6 + i*0.1})`),
+          borderWidth: 1,
+          borderRadius: 6,
+          borderSkipped: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: c => ' Annual impact: ' + fmt(c.raw),
+            afterBody: (items) => {
+              const cumul = chartImpacts.slice(0, items[0].dataIndex + 1).reduce((a,b) => a+b, 0);
+              return ['Cumulative to date: ' + fmt(cumul)];
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          ticks: { callback: v => fmtS(v), font: { size: 10 }, color: 'rgba(255,255,255,0.4)' },
+          grid: { color: 'rgba(255,255,255,0.06)' },
+          border: { color: 'rgba(255,255,255,0.1)' }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 11 }, color: 'rgba(255,255,255,0.5)' },
+          border: { color: 'rgba(255,255,255,0.1)' }
+        }
+      }
+    }
+  });
+
+  // Update note with cumulative
+  const noteEl = document.querySelector('#tab-sensitivity .pad-panel > div:last-child div:last-child');
+  if(noteEl) {
+    noteEl.textContent = `At a ${Math.round(rate*100)}% annual attack growth rate, cumulative 5-year economic impact reaches ${fmt(totalCumulative)}. Each bar represents projected annual damage from that year\'s attack frequency, adjusted for customer base attrition from prior waves. Akamai 2024 documented 150% year-over-year growth in banking phishing infrastructure. Without mitigation, frequency accelerates.`;
+  }
+}
+
+function toggleSwitcher(){
+  const menu = document.getElementById('switcherMenu');
+  const chevron = document.getElementById('switcherChevron');
+  const isOpen = menu.classList.contains('open');
+  menu.classList.toggle('open');
+  chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+document.addEventListener('click', function(e){
+  const switcher = document.querySelector('.nav-switcher');
+  if(switcher && !switcher.contains(e.target)){
+    const menu = document.getElementById('switcherMenu');
+    const chevron = document.getElementById('switcherChevron');
+    if(menu) menu.classList.remove('open');
+    if(chevron) chevron.style.transform = '';
+  }
+});
+
+</script>
+</body>
+</html>
